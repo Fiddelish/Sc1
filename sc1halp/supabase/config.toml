@@ -1,0 +1,14 @@
+[functions.create-checkout-session]
+verify_jwt = true
+
+[functions.create-billing-portal]
+verify_jwt = true
+
+[functions.get-ppv-media-url]
+verify_jwt = true
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.get-ppv-status]
+verify_jwt = false
