@@ -349,14 +349,7 @@ function syncTabState(viewName) {
   });
 }
 
-function setActiveView(viewName, updateHistory = true, authorizedByAuth = false) {
-  // PPV is account-only. Check the Supabase session before changing the route
-  // so neither the menu nor a direct #gallery URL can reveal the protected view.
-  if (viewName === "gallery" && !authorizedByAuth && window.SC1_AUTH && typeof window.SC1_AUTH.openProtectedView === "function") {
-    window.SC1_AUTH.openProtectedView("gallery", () => setActiveView("gallery", updateHistory, true));
-    return;
-  }
-
+function setActiveView(viewName, updateHistory = true) {
   syncTabState(viewName);
 
   if (updateHistory) {
@@ -1278,6 +1271,6 @@ function initApp() {
 // Shared navigation owns its links; page content keeps the existing SPA router.
 if (hasSpaViewShell) {
   window.SC1_NAVIGATE = setActiveView;
-  window.SC1_NAVIGATE_PROTECTED = (viewName) => setActiveView(viewName, true, true);
+  window.SC1_NAVIGATE_PROTECTED = (viewName) => setActiveView(viewName, true);
 }
 initApp();
