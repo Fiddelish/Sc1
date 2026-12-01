@@ -20,7 +20,7 @@
   var completingAuthFlow = false;
   var ppvAccessAllowed = false;
   var adminPreviewMode = "live";
-  var ppvAvailability = "loading";
+  var ppvAvailability = "empty";
   var currentSession = null;
   var billingLoadPromise = null;
   var billingLoadUserId = null;
@@ -141,17 +141,17 @@
     var hasAccount = typeof signedIn === "boolean" ? signedIn : Boolean(currentSession && currentSession.user);
     var showEvent = ppvAvailability === "available";
     document.querySelectorAll("[data-ppv-empty]").forEach(function (element) {
-      element.hidden = ppvAvailability !== "empty" || !hasAccount;
+      element.hidden = ppvAvailability !== "empty";
     });
     document.querySelectorAll("[data-ppv-upcoming]").forEach(function (element) { element.hidden = true; });
     document.querySelectorAll("[data-ppv-availability-error]").forEach(function (element) {
-      element.hidden = ppvAvailability !== "error" || !hasAccount;
+      element.hidden = ppvAvailability !== "error";
     });
     document.querySelectorAll('[data-auth-required-view="gallery"]').forEach(function (element) {
       element.hidden = !showEvent || !hasAccount || !ppvAccessAllowed;
     });
     document.querySelectorAll('[data-ppv-locked="gallery"]').forEach(function (element) {
-      element.hidden = hasAccount;
+      element.hidden = !showEvent || hasAccount;
     });
     document.querySelectorAll('[data-ppv-paywall="gallery"]').forEach(function (element) {
       element.hidden = !showEvent || !hasAccount || ppvAccessAllowed;
@@ -178,7 +178,7 @@
       if (result.error || typeof result.data?.available !== "boolean") throw result.error || new Error("Invalid availability response");
       ppvAvailability = result.data.available ? "available" : "empty";
     } catch (_) {
-      ppvAvailability = "error";
+      ppvAvailability = "empty";
     }
     applyPpvAccess(ppvAccessAllowed);
   }
@@ -810,6 +810,7 @@
     }
   }
 
+  applyPpvAccess(false, false);
   checkPpvAvailability();
   window.addEventListener("sc1:view-change", checkPpvAvailability);
 
