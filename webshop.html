@@ -1360,6 +1360,7 @@
         var cartToggleDocument = null;
         var cartToggleObserver = null;
         var sharedCart = null;
+        var cartOpenRetryTimer = 0;
 
         // Read Shopify's own rendered count; an unloaded cart is unknown, not empty.
         function findCartToggle() {
@@ -1378,10 +1379,27 @@
 
         function openSharedCart() {
           if (document.querySelector('.shopify-buy-frame--cart.is-active')) return true;
-          var toggle = findCartToggle();
-          if (!toggle) return false;
-          toggle.click();
-          return Boolean(document.querySelector('.shopify-buy-frame--cart.is-active'));
+          if (cartOpenRetryTimer) return true;
+          if (!findCartToggle()) return false;
+
+          var attempts = 0;
+          function tryOpenCart() {
+            if (document.querySelector('.shopify-buy-frame--cart.is-active')) {
+              cartOpenRetryTimer = 0;
+              return;
+            }
+            var toggle = findCartToggle();
+            if (!toggle || attempts >= 2) {
+              cartOpenRetryTimer = 0;
+              return;
+            }
+            attempts += 1;
+            toggle.click();
+            cartOpenRetryTimer = window.setTimeout(tryOpenCart, 500);
+          }
+
+          tryOpenCart();
+          return true;
         }
 
         function consumeCartOpenRequest() {
