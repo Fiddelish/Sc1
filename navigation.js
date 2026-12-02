@@ -72,10 +72,9 @@
     var selected = isIndex ? (view || activeView()) : activeView();
     if (selected === "about" || selected === "fighter-profile") selected = selected === "about" ? "apply" : "athletes";
     if (newsLink && newsCopy) {
-      var ppvActive = selected === "gallery";
-      newsLink.setAttribute("href", href(ppvActive ? "gallery" : "webshop"));
-      newsLink.setAttribute("data-sc1-view", ppvActive ? "gallery" : "webshop");
-      newsCopy.textContent = ppvActive ? "Buy SC1 Event 01 · €3.99" : "Preorder SC1 shirts now available";
+      newsLink.setAttribute("href", href("webshop"));
+      newsLink.setAttribute("data-sc1-view", "webshop");
+      newsCopy.textContent = "Preorder SC1 shirts now available";
     }
     document.querySelectorAll("[data-sc1-view]").forEach(function (link) {
       if (link.getAttribute("data-sc1-view") === selected) link.setAttribute("aria-current", "page");
